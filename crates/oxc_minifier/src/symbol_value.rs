@@ -280,7 +280,7 @@ impl<'a> SymbolValue<'a> {
 
     /// An upper bound of the printed length of a number or a string. `None`
     /// for anything else.
-    fn printed_len_upper_bound(constant: &ConstantValue<'_>) -> Option<usize> {
+    pub(crate) fn printed_len_upper_bound(constant: &ConstantValue<'_>) -> Option<usize> {
         match constant {
             ConstantValue::Number(value) if value.is_nan() => Some(3),
             ConstantValue::Number(value) if value.is_infinite() => Some(6),
