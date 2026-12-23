@@ -389,3 +389,19 @@ pub(super) fn stable_argument_cost<'a>(arg: &Argument<'a>, ctx: &TraverseCtx<'a>
         _ => None,
     }
 }
+
+// A whole-body walk cannot assume a lexical initializer seen during the
+// main traversal precedes each call.
+pub(super) fn stable_body_argument_cost<'a>(
+    arg: &Argument<'a>,
+    ctx: &TraverseCtx<'a>,
+) -> Option<usize> {
+    if let Argument::Identifier(id) = arg {
+        let scoping = ctx.scoping();
+        let symbol = scoping.get_reference(id.reference_id()).symbol_id()?;
+        if !scoping.symbol_flags(symbol).is_function_scoped_declaration() {
+            return None;
+        }
+    }
+    stable_argument_cost(arg, ctx)
+}
