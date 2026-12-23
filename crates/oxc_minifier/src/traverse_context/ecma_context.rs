@@ -596,6 +596,32 @@ impl<'a> TraverseCtx<'a, MinifierState<'a>> {
     }
 
     #[cfg_attr(debug_assertions, track_caller)]
+    pub(crate) fn create_write_reference(
+        &mut self,
+        name: Ident<'_>,
+        symbol: SymbolId,
+        read: bool,
+    ) -> ReferenceId {
+        let flags = if read { ReferenceFlags::read_write() } else { ReferenceFlags::Write };
+        self.create_reference(name, Some(symbol), flags)
+    }
+
+    /// Copy a member write on the same object binding and key. Normalize
+    /// has already recorded the corresponding member-write hazard.
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub(crate) fn create_member_write_reference(
+        &mut self,
+        name: Ident<'_>,
+        symbol: SymbolId,
+    ) -> ReferenceId {
+        self.create_reference(
+            name,
+            Some(symbol),
+            ReferenceFlags::Read | ReferenceFlags::MemberWriteTarget,
+        )
+    }
+
+    #[cfg_attr(debug_assertions, track_caller)]
     fn create_reference(
         &mut self,
         name: Ident<'_>,
