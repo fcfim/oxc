@@ -761,6 +761,7 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
                     Self::visit_object_member(expr, ctx);
                     Self::fold_chain_expr(expr, ctx);
                     Self::substitute_chain_expression(expr, ctx);
+                    InlineFunction::inline(expr, ctx);
                 }
                 Expression::CallExpression(_) => {
                     Self::fold_call_expression(expr, ctx);
@@ -806,6 +807,7 @@ impl<'a> Traverse<'a> for PeepholeOptimizations {
                 Expression::ArrayExpression(_) => {
                     Self::try_flatten_array_expression_elements(expr, ctx);
                     Self::substitute_array_expression(expr, ctx);
+                    Self::lift_array_sequences(expr, ctx);
                 }
                 Expression::Identifier(_) => Self::inline_identifier_reference(expr, ctx),
                 _ => {}
